@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --background: 0 0% 5%; /* Near black */
+  --foreground: 48 100% 50%; /* Yellow */
+  --card: 0 0% 8%; /* Darker black for cards */
+  --card-foreground: 48 100% 50%; /* Yellow */
+  --popover: 0 0% 8%; /* Darker black for popovers */
+  --popover-foreground: 48 100% 50%; /* Yellow */
+  --primary: 48 100% 50%; /* Yellow */
+  --primary-foreground: 0 0% 5%; /* Near black */
+  --secondary: 0 0% 15%; /* Dark gray/black */
+  --secondary-foreground: 48 100% 50%; /* Yellow */
+  --muted: 0 0% 15%; /* Dark gray/black */
+  --muted-foreground: 0 0% 70%; /* Light gray */
+  --accent: 0 0% 15%; /* Dark gray/black */
+  --accent-foreground: 48 100% 50%; /* Yellow */
+  --destructive: 0 62.8% 30.6%; /* Red for destructive actions */
+  --destructive-foreground: 210 40% 98%; /* White */
+  --border: 0 0% 20%; /* Dark gray border */
+  --input: 0 0% 15%; /* Dark gray for input */
+  --ring: 48 100% 50%; /* Yellow ring */
+  --radius: 0.75rem;
+}
+
+.light {
+  --background: 240 5% 96%; /* Light gray */
+  --foreground: 222.2 84% 4.9%; /* Dark blue */
+  --card: 0 0% 100%; /* White */
+  --card-foreground: 222.2 84% 4.9%; /* Dark blue */
+  --popover: 0 0% 100%; /* White */
+  --popover-foreground: 222.2 84% 4.9%; /* Dark blue */
+  --primary: 222.2 47.4% 11.2%; /* Dark blue */
+  --primary-foreground: 210 40% 98%; /* White */
+  --secondary: 240 5% 96%; /* Light gray */
+  --secondary-foreground: 222.2 47.4% 11.2%; /* Dark blue */
+  --muted: 240 5% 96%; /* Light gray */
+  --muted-foreground: 240 4% 46%; /* Gray */
+  --accent: 240 5% 96%; /* Light gray */
+  --accent-foreground: 222.2 47.4% 11.2%; /* Dark blue */
+  --destructive: 0 84.2% 60.2%; /* Red */
+  --destructive-foreground: 210 40% 98%; /* White */
+  --border: 240 6% 90%; /* Light gray border */
+  --input: 240 6% 90%; /* Light gray for input */
+  --ring: 222.2 84% 4.9%; /* Dark blue ring */
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%); /* Black gradient */
+  color: hsl(var(--foreground));
+  font-family: 'Inter', sans-serif;
+  min-height: 10vh;
+}
+
+.light body {
+  background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 50%, #ffffff 100%); /* White gradient */
+}
+
+.glass-effect {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.gradient-text {
+  color: #FFD700; /* Flat Yellow */
+  -webkit-background-clip: unset; /* Remove webkit-specific gradient application */
+  -webkit-text-fill-color: unset; /* Ensure text color is set normally */
+  background-clip: unset; /* Remove gradient application */
+}
+
+.light .gradient-text {
+  color: #ebb105; /* Yellow */
+}
+
+.dark .search-glow {
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3); /* Yellow glow */
+}
+
+.card-hover {
+  transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5); /* Darker shadow */
+}
+
+.light .light-shadow {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
