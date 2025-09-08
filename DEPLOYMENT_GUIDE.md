@@ -4,7 +4,7 @@ Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi L
 
 ## Prasyarat
 
-1.  Akun hosting di Hostinger (atau penyedia lain) yang mendukung aplikasi Node.js.
+1.  Akun hosting di Hostinger (atau penyedia lain) yang mendukung PHP & MySQL.
 2.  Akses ke panel kontrol hosting Anda (hPanel untuk Hostinger).
 3.  Akses SSH atau Terminal di panel kontrol Anda.
 4.  Domain yang sudah terhubung dengan hosting Anda.
@@ -20,13 +20,17 @@ Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi L
     git add .
     git commit -m "Initial commit"
     ```
-3.  **Hubungkan & Push**: Hubungkan repositori lokal Anda ke remote GitHub dan push kode Anda.
+3.  **Build Frontend**: Jalankan perintah build di komputer lokal Anda.
     ```bash
-    git remote add origin https://github.com/username/nama-repo.git
-    git branch -M main
-    git push -u origin main
+    npm run build
     ```
-    **Penting**: Pastikan file `.gitignore` Anda sudah ada sebelum melakukan `git add .` untuk mencegah file sensitif (`.env`) dan folder besar (`node_modules`) terunggah.
+    Ini akan membuat folder `dist` yang berisi versi produksi dari frontend Anda.
+4.  **Commit & Push**: Tambahkan semua perubahan, termasuk folder `dist` yang baru, ke Git dan push ke GitHub.
+    ```bash
+    git add .
+    git commit -m "Final build for deployment"
+    git push origin main
+    ```
 
 ---
 
@@ -62,30 +66,8 @@ Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi L
     *   Hubungkan pengguna ke database yang baru dibuat.
     *   Catat **Nama Database**, **Nama Pengguna**, dan **Password**. Anda juga akan memerlukan **Host MySQL** (biasanya `localhost`).
 
-3.  **Setup Aplikasi Node.js (Jika Tersedia)**:
-    *   Cari fitur untuk mengelola aplikasi Node.js. Di hPanel, ini biasanya berada di bawah **Website** -> **Buat Website Baru** (pilih "Node.js") atau di bagian **Tingkat Lanjut**.
-    *   Jika Anda menemukan fitur ini:
-        *   Klik **Buat Aplikasi**.
-        *   Pilih versi Node.js yang sesuai (misalnya, 18.x).
-    *   **PENTING**: Karena backend sekarang adalah Laravel (PHP), Anda **tidak** memerlukan "Setup Aplikasi Node.js". Aplikasi Anda akan berjalan di server web standar (Apache atau Nginx).
-
----
-
-## Langkah 3: Instalasi dan Konfigurasi di Server
-
-1.  **Buka Terminal**:
-    *   Navigasi ke **Tingkat Lanjut** -> **Akses SSH**.
-    *   Gunakan kredensial yang diberikan untuk login melalui SSH, atau gunakan fitur **Terminal Browser** di hPanel.
-
-2.  **Masuk ke Lingkungan Aplikasi**:
-    *   Setelah aplikasi Node.js dibuat, Hostinger akan menampilkan perintah yang terlihat seperti ini. Salin dan jalankan di terminal:
-        ```bash
-        source /home/u123456/nodevenv/nama_proyek/18/bin/activate
-        ```
-    *   Navigasi ke direktori proyek Anda (sesuaikan jika Anda menggunakan subdirektori):
-        ```bash
-        cd /home/u123456/domains/domainanda.com/public_html
-        ```
+3.  **Konfigurasi Domain**:
+    *   Arahkan domain Anda ke direktori `public` di dalam folder `laravel-backend`. Ini adalah praktik keamanan standar Laravel. Anda dapat melakukannya melalui menu **Domain** -> **Subdomain** atau **Website** di hPanel.
 
 3.  **Konfigurasi Domain**:
     *   Arahkan domain Anda ke direktori `public` di dalam folder `laravel-backend`. Ini adalah praktik keamanan standar Laravel. Anda dapat melakukannya melalui menu **Domain** -> **Subdomain** atau **Website** di hPanel.
@@ -147,24 +129,13 @@ Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi L
         VITE_API_BASE_URL=https://domainanda.com/api
         ```
 
-5.  **Instal Dependensi**:
-    *   Instal dependensi untuk direktori root (frontend):
-        ```bash
-        npm install
-        ```
+5.  **Instal Dependensi Backend**:
     *   Instal dependensi untuk direktori Laravel (backend):
         ```bash
         cd laravel-backend
         composer install --optimize-autoloader --no-dev
         cd ..
         ```
-
-5.  **Build Aplikasi Frontend**:
-    *   Dari direktori root proyek, jalankan perintah build:
-        ```bash
-        npm run build
-        ```
-    *   Ini akan membuat folder `dist` yang berisi file-file frontend yang sudah dioptimalkan.
 
 6.  **Jalankan Migrasi Database**:
     *   Dari direktori `laravel-backend`, jalankan migrasi untuk membuat semua tabel:
@@ -181,15 +152,15 @@ Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi L
 
 2.  **Memperbarui Aplikasi (Workflow di Masa Depan)**:
     *   Lakukan perubahan pada kode Anda secara lokal.
-    *   Commit dan push perubahan tersebut ke repositori GitHub Anda.
-    *   Di hPanel, navigasi ke **Tingkat Lanjut** -> **Git** dan klik **Deploy**.
-    *   Jika Anda mengubah kode frontend, jalankan ulang `npm run build`.
-    *   Jika Anda mengubah skema database, jalankan ulang `php artisan migrate --force` di dalam direktori `laravel-backend`.
-    *   Jalankan perintah optimasi Laravel:
+    *   **PENTING**: Jika Anda mengubah kode frontend, jalankan `npm run build` secara lokal.
+    *   Commit dan push semua perubahan (termasuk folder `dist` yang diperbarui) ke GitHub.
+    *   Di hPanel, navigasi ke **Website** -> **Git** dan klik **Auto Deploy** (atau **Deploy** jika manual).
+    *   Jika Anda mengubah skema database, jalankan `php artisan migrate --force` di dalam direktori `laravel-backend` melalui terminal SSH.
+    *   Jalankan perintah optimasi Laravel melalui terminal SSH:
         ```bash
         cd laravel-backend
         php artisan optimize:clear
         php artisan optimize
         ```
 
-Aplikasi Anda sekarang seharusnya sudah berjalan. Frontend React akan dimuat dari `dist`, dan semua permintaan ke `/api` akan ditangani oleh backend Laravel Anda.
+Aplikasi Anda sekarang seharusnya sudah berjalan. Frontend React akan dimuat dari folder `dist`, dan semua permintaan ke `/api` akan ditangani oleh backend Laravel Anda.
