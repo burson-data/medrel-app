@@ -190,7 +190,7 @@ logger.error = (msg, options) => {
 }
 
 export default defineConfig({
-	base: '/medrel/',
+	// base: '/medrel/', // No longer needed
 	customLogger: logger,
 	plugins: [
 		react(),
@@ -220,6 +220,8 @@ export default defineConfig({
 		},
 	},
 	build: {
+		outDir: 'laravel-backend/public',
+		emptyOutDir: true,
 		rollupOptions: {
 			external: [
 				'@babel/parser',
