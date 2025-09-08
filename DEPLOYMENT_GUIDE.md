@@ -1,6 +1,6 @@
-# Panduan Deployment Aplikasi ke Hostinger
+# Panduan Deployment Aplikasi ke Hostinger (Laravel + React)
 
-Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi Node.js (Express) dan React (Vite) ini ke Hostinger Shared Hosting atau layanan serupa yang mendukung Node.js.
+Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi Laravel (backend) dan React (frontend) ini ke Hostinger atau layanan serupa.
 
 ## Prasyarat
 
@@ -32,12 +32,17 @@ Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi N
 
 ## Langkah 2: Konfigurasi di Hostinger hPanel
 
-1.  **Setup Git di Hostinger**:
+1.  **Pastikan Direktori Kosong**:
+    *   Buka **File Manager** di hPanel.
+    *   Navigasi ke direktori tujuan Anda (misalnya, `public_html`).
+    *   **PENTING**: Pastikan direktori ini **kosong**. Hapus semua file atau folder yang ada jika Anda pernah mengunggah sesuatu sebelumnya. Fitur Git Hostinger memerlukan direktori kosong.
+
+2.  **Setup Git di Hostinger**:
     *   Navigasi ke **Tingkat Lanjut** -> **Git**.
     *   Klik **Buat Repositori**.
     *   Isi **URL Repositori** dengan alamat repositori GitHub Anda (gunakan URL HTTPS).
     *   **Branch** biasanya `main`.
-    *   **Direktori Instalasi** biarkan kosong untuk men-deploy di direktori root hosting Anda, atau tentukan subdirektori (misalnya, `app`).
+    *   **Direktori Instalasi** biarkan kosong jika Anda sudah berada di direktori yang benar dan kosong.
     *   Klik **Buat**. Hostinger akan men-deploy *private key* yang perlu Anda tambahkan sebagai *deploy key* di pengaturan repositori GitHub Anda.
 
 2.  **Tambahkan Deploy Key ke GitHub**:
@@ -57,12 +62,12 @@ Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi N
     *   Hubungkan pengguna ke database yang baru dibuat.
     *   Catat **Nama Database**, **Nama Pengguna**, dan **Password**. Anda juga akan memerlukan **Host MySQL** (biasanya `localhost`).
 
-3.  **Setup Aplikasi Node.js**:
-    *   Navigasi ke **Tingkat Lanjut** -> **Setup Aplikasi Node.js**.
-    *   Klik **Buat Aplikasi**.
-    *   Pilih versi Node.js yang sesuai (misalnya, 18.x).
-    *   **App startup file** harus diisi dengan `server/index.js`.
-    *   Klik **Buat**. Hostinger akan menyiapkan lingkungan dan memberikan perintah untuk masuk ke lingkungan virtual.
+3.  **Setup Aplikasi Node.js (Jika Tersedia)**:
+    *   Cari fitur untuk mengelola aplikasi Node.js. Di hPanel, ini biasanya berada di bawah **Website** -> **Buat Website Baru** (pilih "Node.js") atau di bagian **Tingkat Lanjut**.
+    *   Jika Anda menemukan fitur ini:
+        *   Klik **Buat Aplikasi**.
+        *   Pilih versi Node.js yang sesuai (misalnya, 18.x).
+    *   **PENTING**: Karena backend sekarang adalah Laravel (PHP), Anda **tidak** memerlukan "Setup Aplikasi Node.js". Aplikasi Anda akan berjalan di server web standar (Apache atau Nginx).
 
 ---
 
@@ -82,41 +87,75 @@ Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi N
         cd /home/u123456/domains/domainanda.com/public_html
         ```
 
-3.  **Buat File `.env`**:
-    *   Buat dan edit file `.env` untuk backend:
+3.  **Konfigurasi Domain**:
+    *   Arahkan domain Anda ke direktori `public` di dalam folder `laravel-backend`. Ini adalah praktik keamanan standar Laravel. Anda dapat melakukannya melalui menu **Domain** -> **Subdomain** atau **Website** di hPanel.
+
+---
+
+## Langkah 3: Instalasi dan Konfigurasi di Server
+
+1.  **Buka Terminal**:
+    *   Navigasi ke **Tingkat Lanjut** -> **Akses SSH**.
+    *   Gunakan kredensial yang diberikan untuk login.
+
+2.  **Navigasi ke Direktori Proyek**:
+    ```bash
+    cd /home/u123456/domains/domainanda.com/public_html 
+    ```
+
+3.  **Buat File `.env` untuk Laravel**:
+    *   Salin file contoh `.env`:
         ```bash
-        nano server/.env
+        cd laravel-backend
+        cp .env.example .env
         ```
-    *   Isi dengan kredensial database dari Langkah 2, dan ganti placeholder lainnya:
+    *   Edit file `.env` yang baru:
+        ```bash
+        nano .env
         ```
+    *   Perbarui baris-baris berikut dengan informasi Anda:
+        ```
+        APP_NAME="Media Pulse"
+        APP_ENV=production
+        APP_DEBUG=false
+        APP_URL=https://domainanda.com
+
         DB_HOST=localhost
         DB_PORT=3306
-        DB_USER=u123456_admin
-        DB_PASSWORD=password_database_anda
         DB_DATABASE=u123456_mediapulse
-        JWT_SECRET=buat_kunci_rahasia_yang_sangat_kuat_disini
-        GOOGLE_CLIENT_ID="ID_KLIEN_GOOGLE_ANDA"
-        GOOGLE_CLIENT_SECRET="RAHASIA_KLIEN_GOOGLE_ANDA"
-        # Tambahkan variabel lain seperti kredensial email
+        DB_USERNAME=u123456_admin
+        DB_PASSWORD=password_database_anda
+
+        # Tambahkan kredensial email, dll.
+        ```
+    *   Hasilkan kunci aplikasi baru:
+        ```bash
+        php artisan key:generate
+        ```
+
+4.  **Buat File `.env` untuk Frontend**:
+    *   Kembali ke direktori root proyek:
+        ```bash
+        cd ..
         ```
     *   Buat dan edit file `.env` untuk frontend:
         ```bash
         nano .env
         ```
-    *   Isi dengan URL domain Anda:
+    *   Isi dengan URL API Laravel Anda:
         ```
         VITE_API_BASE_URL=https://domainanda.com/api
         ```
 
-4.  **Instal Dependensi**:
+5.  **Instal Dependensi**:
     *   Instal dependensi untuk direktori root (frontend):
         ```bash
         npm install
         ```
-    *   Instal dependensi untuk direktori server (backend):
+    *   Instal dependensi untuk direktori Laravel (backend):
         ```bash
-        cd server
-        npm install
+        cd laravel-backend
+        composer install --optimize-autoloader --no-dev
         cd ..
         ```
 
@@ -127,32 +166,30 @@ Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi N
         ```
     *   Ini akan membuat folder `dist` yang berisi file-file frontend yang sudah dioptimalkan.
 
-6.  **Seed Database Produksi**:
-    *   Jalankan skrip seed untuk membuat semua tabel di database produksi Anda:
+6.  **Jalankan Migrasi Database**:
+    *   Dari direktori `laravel-backend`, jalankan migrasi untuk membuat semua tabel:
         ```bash
-        node server/seed.js
+        cd laravel-backend
+        php artisan migrate --force
         ```
 
 ---
 
 ## Langkah 4: Menjalankan dan Memperbarui Aplikasi
 
-1.  **Stop & Start Aplikasi**:
-    *   Kembali ke halaman **Setup Aplikasi Node.js** di hPanel.
-    *   Klik **Stop App**.
-    *   Setelah berhenti, klik **Start App**.
+1.  **Jalankan Aplikasi**: Tidak seperti Node.js, aplikasi PHP/Laravel tidak perlu di-"start". Ia akan langsung aktif setelah file-filenya ada di server dan domain Anda diarahkan dengan benar.
 
 2.  **Memperbarui Aplikasi (Workflow di Masa Depan)**:
     *   Lakukan perubahan pada kode Anda secara lokal.
     *   Commit dan push perubahan tersebut ke repositori GitHub Anda.
+    *   Di hPanel, navigasi ke **Tingkat Lanjut** -> **Git** dan klik **Deploy**.
+    *   Jika Anda mengubah kode frontend, jalankan ulang `npm run build`.
+    *   Jika Anda mengubah skema database, jalankan ulang `php artisan migrate --force` di dalam direktori `laravel-backend`.
+    *   Jalankan perintah optimasi Laravel:
         ```bash
-        git add .
-        git commit -m "Deskripsi perubahan"
-        git push origin main
+        cd laravel-backend
+        php artisan optimize:clear
+        php artisan optimize
         ```
-    *   Di hPanel, navigasi ke **Tingkat Lanjut** -> **Git**.
-    *   Klik tombol **Deploy** pada repositori Anda. Hostinger akan secara otomatis menarik perubahan terbaru.
-    *   Jalankan ulang perintah `npm run build` jika Anda mengubah kode frontend.
-    *   Restart aplikasi Node.js Anda dari panel kontrol.
 
-Aplikasi Anda sekarang seharusnya sudah berjalan. Server Express akan menyajikan file dari folder `dist` dan menangani permintaan API di `/api`. Anda dapat mengaksesnya melalui domain Anda.
+Aplikasi Anda sekarang seharusnya sudah berjalan. Frontend React akan dimuat dari `dist`, dan semua permintaan ke `/api` akan ditangani oleh backend Laravel Anda.
