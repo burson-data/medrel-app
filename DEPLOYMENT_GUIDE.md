@@ -69,13 +69,12 @@ Arsitektur deployment ini menyatukan frontend dan backend:
     *   Buat database baru dan pengguna database baru.
     *   Catat **Nama Database**, **Nama Pengguna**, dan **Password**. Host MySQL biasanya `localhost`.
 
-5.  **Atur Document Root Domain**:
+5.  **Atur Document Root untuk Subdomain**:
     *   Ini adalah langkah paling penting.
-    *   Navigasi ke **Website** -> **Kelola**.
-    *   Di sidebar kiri, cari **Info Website** atau pengaturan serupa.
-    *   Temukan pengaturan **Folder Root** atau **Document Root**.
-    *   Ubah path-nya dari `public_html` (default) menjadi `public_html/medrel/laravel-backend/public`.
-    *   Simpan perubahan. Ini memastikan domain Anda menyajikan file dari direktori `public` Laravel, yang aman dan benar.
+    *   Navigasi ke **Domain** -> **Subdomain**.
+    *   Temukan subdomain Anda (`medrel.bursonid-tools.com`).
+    *   Pastikan **Folder Root** (Document Root) untuk subdomain ini diatur ke: `public_html/medrel/laravel-backend/public`.
+    *   Simpan perubahan. Ini memastikan subdomain Anda menyajikan file langsung dari direktori `public` Laravel.
 
 ---
 
@@ -87,7 +86,8 @@ Arsitektur deployment ini menyatukan frontend dan backend:
 2.  **Navigasi ke Direktori Backend**:
     ```bash
     # Ganti 'domainanda.com' dengan nama domain Anda
-    cd /home/u123456/domains/domainanda.com/public_html/medrel/laravel-backend
+    # Path ini mungkin sedikit berbeda tergantung struktur Hostinger
+    cd /home/u123456/domains/bursonid-tools.com/public_html/medrel/laravel-backend
     ```
 
 3.  **Konfigurasi File `.env`**:
@@ -98,7 +98,7 @@ Arsitektur deployment ini menyatukan frontend dan backend:
         APP_NAME="Media Pulse"
         APP_ENV=production
         APP_DEBUG=false
-        APP_URL=https://domainanda.com/medrel
+        APP_URL=https://medrel.bursonid-tools.com
 
         DB_HOST=localhost
         DB_DATABASE=nama_database_anda
