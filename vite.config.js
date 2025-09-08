@@ -190,6 +190,7 @@ logger.error = (msg, options) => {
 }
 
 export default defineConfig({
+	base: '/medrel/',
 	customLogger: logger,
 	plugins: [
 		react(),
