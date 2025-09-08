@@ -28,7 +28,10 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/login`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'Accept': 'application/json' 
+      },
       body: JSON.stringify({ email, password }),
     });
     const data = await response.json();
@@ -47,7 +50,10 @@ export const AuthProvider = ({ children }) => {
   const register = async (name, email, password) => {
     const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/register`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'Accept': 'application/json' 
+      },
       body: JSON.stringify({ name, email, password }),
     });
     const data = await response.json();

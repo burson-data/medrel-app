@@ -1,34 +1,45 @@
-# Panduan Deployment Aplikasi ke Hostinger (Laravel + React)
+# Panduan Deployment Aplikasi ke Hostinger (Laravel + React Terintegrasi)
 
-Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi Laravel (backend) dan React (frontend) ini ke Hostinger atau layanan serupa.
+Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi terintegrasi (Laravel + React) ini ke Hostinger atau layanan shared hosting serupa.
 
-## Prasyarat
+## Konsep Kunci
 
-1.  Akun hosting di Hostinger (atau penyedia lain) yang mendukung PHP & MySQL.
-2.  Akses ke panel kontrol hosting Anda (hPanel untuk Hostinger).
-3.  Akses SSH atau Terminal di panel kontrol Anda.
-4.  Domain yang sudah terhubung dengan hosting Anda.
+Arsitektur deployment ini menyatukan frontend dan backend:
+1.  **Build Lokal**: Frontend React di-build secara lokal.
+2.  **Output Terpusat**: Hasil build (file statis HTML, CSS, JS) ditempatkan langsung di dalam direktori `laravel-backend/public`.
+3.  **Satu Repositori**: Seluruh proyek, termasuk kode sumber frontend (`src`) dan backend (`laravel-backend`), di-push ke satu repositori GitHub.
+4.  **Document Root**: Di server, domain Anda akan diarahkan ke `laravel-backend/public`, yang merupakan praktik terbaik keamanan Laravel.
 
 ---
 
-## Langkah 1: Persiapan Repositori GitHub
+## Langkah 1: Persiapan Lokal dan Push ke GitHub
 
-1.  **Buat Repositori**: Buat repositori baru di GitHub (bisa private atau public).
-2.  **Inisialisasi Git**: Jika Anda belum melakukannya, inisialisasi Git di direktori root proyek Anda.
-    ```bash
-    git init
-    git add .
-    git commit -m "Initial commit"
+1.  **Pastikan Konfigurasi Build Benar**:
+    *   Buka file `vite.config.js` di root proyek Anda.
+    *   Pastikan `build.outDir` mengarah ke `laravel-backend/public`.
+    ```javascript
+    // vite.config.js
+    export default defineConfig({
+      // ...
+      build: {
+        outDir: 'laravel-backend/public',
+        emptyOutDir: true,
+      }
+    });
     ```
-3.  **Build Frontend**: Jalankan perintah build di komputer lokal Anda.
+
+2.  **Build Final Frontend**:
+    *   Jalankan perintah build di komputer lokal Anda untuk menghasilkan aset frontend terbaru.
     ```bash
     npm run build
     ```
-    Ini akan membuat folder `dist` yang berisi versi produksi dari frontend Anda.
-4.  **Commit & Push**: Tambahkan semua perubahan, termasuk folder `dist` yang baru, ke Git dan push ke GitHub.
+    *   Proses ini akan secara otomatis menempatkan file-file produksi (seperti `index.html`, `assets/`, dll.) ke dalam folder `laravel-backend/public`.
+
+3.  **Commit dan Push ke GitHub**:
+    *   Tambahkan semua file proyek ke Git, termasuk folder `laravel-backend` yang sekarang berisi aset frontend.
     ```bash
     git add .
-    git commit -m "Final build for deployment"
+    git commit -m "Final build for production deployment"
     git push origin main
     ```
 
@@ -36,18 +47,13 @@ Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi L
 
 ## Langkah 2: Konfigurasi di Hostinger hPanel
 
-1.  **Pastikan Direktori Kosong**:
-    *   Buka **File Manager** di hPanel.
-    *   Navigasi ke direktori tujuan Anda (misalnya, `public_html`).
-    *   **PENTING**: Pastikan direktori ini **kosong**. Hapus semua file atau folder yang ada jika Anda pernah mengunggah sesuatu sebelumnya. Fitur Git Hostinger memerlukan direktori kosong.
-
-2.  **Setup Git di Hostinger**:
-    *   Navigasi ke **Tingkat Lanjut** -> **Git**.
+1.  **Setup Git di Hostinger**:
+    *   Di hPanel, navigasi ke **Tingkat Lanjut** -> **Git**.
     *   Klik **Buat Repositori**.
-    *   Isi **URL Repositori** dengan alamat repositori GitHub Anda. **PENTING**: Gunakan URL **SSH** (`git@github.com:username/repo.git`), bukan HTTPS.
+    *   Isi **URL Repositori** dengan alamat SSH repositori GitHub Anda (`git@github.com:username/repo.git`).
     *   **Branch** biasanya `main`.
-    *   **Direktori Instalasi** biarkan kosong jika Anda sudah berada di direktori yang benar dan kosong.
-    *   Klik **Buat**. Hostinger akan men-deploy *private key* yang perlu Anda tambahkan sebagai *deploy key* di pengaturan repositori GitHub Anda.
+    *   **Direktori Instalasi** biarkan kosong untuk men-deploy ke direktori root domain Anda (misalnya, `public_html`).
+    *   Klik **Buat**. Hostinger akan menampilkan *private key*.
 
 2.  **Tambahkan Deploy Key ke GitHub**:
     *   Salin *key* yang ditampilkan oleh Hostinger.
@@ -56,48 +62,38 @@ Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi L
     *   Klik **Add key**.
 
 3.  **Deploy Awal**:
-    *   Kembali ke halaman Git di Hostinger.
-    *   Klik **Deploy** pada repositori Anda. Hostinger akan menarik (pull) file-file dari GitHub.
+    *   Kembali ke halaman Git di Hostinger dan klik **Deploy** pada repositori Anda. Ini akan menarik semua file proyek dari GitHub ke server hosting Anda.
 
-2.  **Buat Database MySQL**:
+4.  **Buat Database MySQL**:
     *   Navigasi ke **Manajemen** -> **Database MySQL**.
-    *   Buat database baru (misalnya, `u123456_mediapulse`).
-    *   Buat pengguna database baru (misalnya, `u123456_admin`) dan catat password yang kuat.
-    *   Hubungkan pengguna ke database yang baru dibuat.
-    *   Catat **Nama Database**, **Nama Pengguna**, dan **Password**. Anda juga akan memerlukan **Host MySQL** (biasanya `localhost`).
+    *   Buat database baru dan pengguna database baru.
+    *   Catat **Nama Database**, **Nama Pengguna**, dan **Password**. Host MySQL biasanya `localhost`.
 
-3.  **Struktur File**:
-    *   Pastikan **isi** dari folder `dist` (hasil dari `npm run build`) berada di direktori root `public_html` Anda, BUKAN di dalam folder `dist` itu sendiri. `index.html` harus berada di `public_html/index.html`.
-    *   Backend Laravel Anda (`laravel-backend`) harus berada di dalam `public_html` juga.
-    *   Buat file `.htaccess` di `public_html` dengan konten yang benar untuk menangani routing React dan proxy ke Laravel.
-
-3.  **Konfigurasi Domain**:
-    *   Arahkan domain Anda ke direktori `public` di dalam folder `laravel-backend`. Ini adalah praktik keamanan standar Laravel. Anda dapat melakukannya melalui menu **Domain** -> **Subdomain** atau **Website** di hPanel.
+5.  **Atur Document Root Domain**:
+    *   Ini adalah langkah paling penting.
+    *   Navigasi ke **Website** -> **Kelola**.
+    *   Di sidebar kiri, cari **Info Website** atau pengaturan serupa.
+    *   Temukan pengaturan **Folder Root** atau **Document Root**.
+    *   Ubah path-nya dari `public_html` (default) menjadi `public_html/laravel-backend/public`.
+    *   Simpan perubahan. Ini memastikan domain Anda menyajikan file dari direktori `public` Laravel, yang aman dan benar.
 
 ---
 
-## Langkah 3: Instalasi dan Konfigurasi di Server
+## Langkah 3: Konfigurasi Final di Server (via SSH)
 
-1.  **Buka Terminal**:
-    *   Navigasi ke **Tingkat Lanjut** -> **Akses SSH**.
-    *   Gunakan kredensial yang diberikan untuk login.
+1.  **Buka Terminal SSH**:
+    *   Gunakan akses SSH dari hPanel untuk login ke server Anda.
 
-2.  **Navigasi ke Direktori Proyek**:
+2.  **Navigasi ke Direktori Backend**:
     ```bash
-    cd /home/u123456/domains/domainanda.com/public_html 
+    # Ganti 'domainanda.com' dengan nama domain Anda
+    cd /home/u123456/domains/domainanda.com/public_html/laravel-backend
     ```
 
-3.  **Buat File `.env` untuk Laravel**:
-    *   Salin file contoh `.env`:
-        ```bash
-        cd laravel-backend
-        cp .env.example .env
-        ```
-    *   Edit file `.env` yang baru:
-        ```bash
-        nano .env
-        ```
-    *   Perbarui baris-baris berikut dengan informasi Anda:
+3.  **Konfigurasi File `.env`**:
+    *   Salin file contoh: `cp .env.example .env`
+    *   Edit file `.env`: `nano .env`
+    *   Perbarui baris-baris berikut:
         ```
         APP_NAME="Media Pulse"
         APP_ENV=production
@@ -105,65 +101,45 @@ Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi L
         APP_URL=https://domainanda.com
 
         DB_HOST=localhost
-        DB_PORT=3306
-        DB_DATABASE=u123456_mediapulse
-        DB_USERNAME=u123456_admin
+        DB_DATABASE=nama_database_anda
+        DB_USERNAME=nama_pengguna_database_anda
         DB_PASSWORD=password_database_anda
-
-        # Tambahkan kredensial email, dll.
-        ```
-    *   Hasilkan kunci aplikasi baru. Pastikan Anda berada di dalam direktori `laravel-backend`:
-        ```bash
-        cd laravel-backend
-        php artisan key:generate
         ```
 
-4.  **Buat File `.env` untuk Frontend**:
-    *   Kembali ke direktori root proyek:
-        ```bash
-        cd ..
-        ```
-    *   Buat dan edit file `.env` untuk frontend:
-        ```bash
-        nano .env
-        ```
-    *   Isi dengan URL API Laravel Anda:
-        ```
-        VITE_API_BASE_URL=https://domainanda.com/api
-        ```
+4.  **Instal Dependensi & Siapkan Aplikasi**:
+    *   Jalankan perintah-perintah berikut dari dalam direktori `laravel-backend`:
+    ```bash
+    # Instal dependensi PHP
+    composer install --optimize-autoloader --no-dev
 
-5.  **Instal Dependensi Backend**:
-    *   Instal dependensi untuk direktori Laravel (backend):
-        ```bash
-        cd laravel-backend
-        composer install --optimize-autoloader --no-dev
-        cd ..
-        ```
+    # Hasilkan kunci aplikasi
+    php artisan key:generate
 
-6.  **Jalankan Migrasi Database**:
-    *   Dari dalam direktori `laravel-backend`, jalankan migrasi untuk membuat semua tabel:
-        ```bash
-        cd laravel-backend
-        php artisan migrate --force
-        ```
+    # Buat symlink untuk storage (jika diperlukan di masa depan)
+    php artisan storage:link
+
+    # Jalankan migrasi database untuk membuat semua tabel
+    php artisan migrate --force
+
+    # Optimalkan konfigurasi dan routing untuk produksi
+    php artisan config:cache
+    php artisan route:cache
+    php artisan view:cache
+    php artisan optimize
+    ```
 
 ---
 
-## Langkah 4: Menjalankan dan Memperbarui Aplikasi
+## Langkah 4: Workflow Pembaruan Aplikasi
 
-1.  **Jalankan Aplikasi**: Tidak seperti Node.js, aplikasi PHP/Laravel tidak perlu di-"start". Ia akan langsung aktif setelah file-filenya ada di server dan domain Anda diarahkan dengan benar.
+Untuk memperbarui aplikasi Anda di masa depan:
 
-2.  **Memperbarui Aplikasi (Workflow di Masa Depan)**:
-    *   Lakukan perubahan pada kode Anda secara lokal.
-    *   **PENTING**: Jika Anda mengubah kode frontend, jalankan `npm run build` secara lokal.
-    *   Commit dan push semua perubahan (termasuk folder `dist` yang diperbarui) ke GitHub.
-    *   Di hPanel, navigasi ke **Website** -> **Git** dan klik **Auto Deploy** (atau **Deploy** jika manual).
-    *   Jika Anda mengubah skema database, jalankan `php artisan migrate --force` di dalam direktori `laravel-backend` melalui terminal SSH.
-    *   Jalankan perintah optimasi Laravel dari dalam direktori `laravel-backend`:
-        ```bash
-        cd laravel-backend
-        php artisan optimize:clear
-        php artisan optimize
-        ```
+1.  **Lakukan Perubahan Lokal**: Edit kode Anda seperti biasa.
+2.  **Build Ulang Frontend (Jika Perlu)**: Jika Anda mengubah kode di dalam folder `src`, jalankan kembali `npm run build` secara lokal.
+3.  **Commit & Push**: Push semua perubahan ke repositori GitHub Anda.
+4.  **Deploy di Hostinger**: Di hPanel, buka halaman **Git** dan klik **Deploy** (atau aktifkan **Auto Deploy**).
+5.  **Jalankan Perintah di Server (Jika Perlu)**:
+    *   Jika Anda mengubah skema database, jalankan `php artisan migrate --force` via SSH.
+    *   Untuk memastikan semua cache diperbarui, jalankan `php artisan optimize:clear` dan `php artisan optimize` via SSH.
 
-Aplikasi Anda sekarang seharusnya sudah berjalan. Frontend React akan dimuat dari folder `dist`, dan semua permintaan ke `/api` akan ditangani oleh backend Laravel Anda.
+Aplikasi Anda sekarang seharusnya sudah berjalan sepenuhnya di domain Anda.
