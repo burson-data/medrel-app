@@ -66,8 +66,10 @@ Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi L
     *   Hubungkan pengguna ke database yang baru dibuat.
     *   Catat **Nama Database**, **Nama Pengguna**, dan **Password**. Anda juga akan memerlukan **Host MySQL** (biasanya `localhost`).
 
-3.  **Konfigurasi Domain**:
-    *   Arahkan domain Anda ke direktori `public` di dalam folder `laravel-backend`. Ini adalah praktik keamanan standar Laravel. Anda dapat melakukannya melalui menu **Domain** -> **Subdomain** atau **Website** di hPanel.
+3.  **Struktur File**:
+    *   Pastikan **isi** dari folder `dist` (hasil dari `npm run build`) berada di direktori root `public_html` Anda, BUKAN di dalam folder `dist` itu sendiri. `index.html` harus berada di `public_html/index.html`.
+    *   Backend Laravel Anda (`laravel-backend`) harus berada di dalam `public_html` juga.
+    *   Buat file `.htaccess` di `public_html` dengan konten yang benar untuk menangani routing React dan proxy ke Laravel.
 
 3.  **Konfigurasi Domain**:
     *   Arahkan domain Anda ke direktori `public` di dalam folder `laravel-backend`. Ini adalah praktik keamanan standar Laravel. Anda dapat melakukannya melalui menu **Domain** -> **Subdomain** atau **Website** di hPanel.

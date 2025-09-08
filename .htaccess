@@ -1,9 +1,14 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteBase /
-  RewriteRule ^index\.html$ - [L]
+
+  # Arahkan permintaan API ke folder publik Laravel
+  RewriteRule ^api/(.*)$ laravel-backend/public/$1 [L]
+
+  # Sajikan file/folder yang ada secara langsung
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
+  
+  # Untuk semua permintaan lainnya, sajikan aplikasi React
   RewriteRule . /index.html [L]
 </IfModule>
 
