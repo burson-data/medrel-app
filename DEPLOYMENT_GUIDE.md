@@ -110,8 +110,9 @@ Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi L
 
         # Tambahkan kredensial email, dll.
         ```
-    *   Hasilkan kunci aplikasi baru:
+    *   Hasilkan kunci aplikasi baru. Pastikan Anda berada di dalam direktori `laravel-backend`:
         ```bash
+        cd laravel-backend
         php artisan key:generate
         ```
 
@@ -138,7 +139,7 @@ Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi L
         ```
 
 6.  **Jalankan Migrasi Database**:
-    *   Dari direktori `laravel-backend`, jalankan migrasi untuk membuat semua tabel:
+    *   Dari dalam direktori `laravel-backend`, jalankan migrasi untuk membuat semua tabel:
         ```bash
         cd laravel-backend
         php artisan migrate --force
@@ -156,7 +157,7 @@ Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi L
     *   Commit dan push semua perubahan (termasuk folder `dist` yang diperbarui) ke GitHub.
     *   Di hPanel, navigasi ke **Website** -> **Git** dan klik **Auto Deploy** (atau **Deploy** jika manual).
     *   Jika Anda mengubah skema database, jalankan `php artisan migrate --force` di dalam direktori `laravel-backend` melalui terminal SSH.
-    *   Jalankan perintah optimasi Laravel melalui terminal SSH:
+    *   Jalankan perintah optimasi Laravel dari dalam direktori `laravel-backend`:
         ```bash
         cd laravel-backend
         php artisan optimize:clear
