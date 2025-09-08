@@ -40,7 +40,7 @@ Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi L
 2.  **Setup Git di Hostinger**:
     *   Navigasi ke **Tingkat Lanjut** -> **Git**.
     *   Klik **Buat Repositori**.
-    *   Isi **URL Repositori** dengan alamat repositori GitHub Anda (gunakan URL HTTPS).
+    *   Isi **URL Repositori** dengan alamat repositori GitHub Anda. **PENTING**: Gunakan URL **SSH** (`git@github.com:username/repo.git`), bukan HTTPS.
     *   **Branch** biasanya `main`.
     *   **Direktori Instalasi** biarkan kosong jika Anda sudah berada di direktori yang benar dan kosong.
     *   Klik **Buat**. Hostinger akan men-deploy *private key* yang perlu Anda tambahkan sebagai *deploy key* di pengaturan repositori GitHub Anda.
