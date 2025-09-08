@@ -52,7 +52,7 @@ Arsitektur deployment ini menyatukan frontend dan backend:
     *   Klik **Buat Repositori**.
     *   Isi **URL Repositori** dengan alamat SSH repositori GitHub Anda (`git@github.com:username/repo.git`).
     *   **Branch** biasanya `main`.
-    *   **Direktori Instalasi** biarkan kosong untuk men-deploy ke direktori root domain Anda (misalnya, `public_html`).
+    *   **Direktori Instalasi** isi dengan `medrel` untuk men-deploy ke dalam subdirektori.
     *   Klik **Buat**. Hostinger akan menampilkan *private key*.
 
 2.  **Tambahkan Deploy Key ke GitHub**:
@@ -74,7 +74,7 @@ Arsitektur deployment ini menyatukan frontend dan backend:
     *   Navigasi ke **Website** -> **Kelola**.
     *   Di sidebar kiri, cari **Info Website** atau pengaturan serupa.
     *   Temukan pengaturan **Folder Root** atau **Document Root**.
-    *   Ubah path-nya dari `public_html` (default) menjadi `public_html/laravel-backend/public`.
+    *   Ubah path-nya dari `public_html` (default) menjadi `public_html/medrel/laravel-backend/public`.
     *   Simpan perubahan. Ini memastikan domain Anda menyajikan file dari direktori `public` Laravel, yang aman dan benar.
 
 ---
@@ -87,7 +87,7 @@ Arsitektur deployment ini menyatukan frontend dan backend:
 2.  **Navigasi ke Direktori Backend**:
     ```bash
     # Ganti 'domainanda.com' dengan nama domain Anda
-    cd /home/u123456/domains/domainanda.com/public_html/laravel-backend
+    cd /home/u123456/domains/domainanda.com/public_html/medrel/laravel-backend
     ```
 
 3.  **Konfigurasi File `.env`**:
@@ -98,7 +98,7 @@ Arsitektur deployment ini menyatukan frontend dan backend:
         APP_NAME="Media Pulse"
         APP_ENV=production
         APP_DEBUG=false
-        APP_URL=https://domainanda.com
+        APP_URL=https://domainanda.com/medrel
 
         DB_HOST=localhost
         DB_DATABASE=nama_database_anda
