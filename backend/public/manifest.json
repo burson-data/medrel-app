@@ -1,0 +1,277 @@
+{
+  "EventFormModal.css": {
+    "file": "assets/EventFormModal-1e3bf2f8.css",
+    "src": "EventFormModal.css"
+  },
+  "_DeleteConfirmationDialog-f160b548.js": {
+    "file": "assets/DeleteConfirmationDialog-f160b548.js",
+    "imports": [
+      "src/main.jsx",
+      "_chevron-down-e1e0c3e4.js"
+    ]
+  },
+  "_EventFormModal-629a3c50.js": {
+    "css": [
+      "assets/EventFormModal-1e3bf2f8.css"
+    ],
+    "file": "assets/EventFormModal-629a3c50.js",
+    "imports": [
+      "src/main.jsx",
+      "_label-2b9ab71e.js",
+      "_textarea-d224af9e.js",
+      "_DeleteConfirmationDialog-f160b548.js",
+      "_popover-dc71b188.js"
+    ]
+  },
+  "_Pagination-25cac2f4.js": {
+    "file": "assets/Pagination-25cac2f4.js",
+    "imports": [
+      "src/main.jsx",
+      "_table-afe21248.js",
+      "_DeleteConfirmationDialog-f160b548.js"
+    ]
+  },
+  "_accordion-eefb8d97.js": {
+    "file": "assets/accordion-eefb8d97.js",
+    "imports": [
+      "src/main.jsx",
+      "_chevron-down-e1e0c3e4.js"
+    ]
+  },
+  "_badge-909c8720.js": {
+    "file": "assets/badge-909c8720.js",
+    "imports": [
+      "src/main.jsx"
+    ]
+  },
+  "_card-f16fc9b0.js": {
+    "file": "assets/card-f16fc9b0.js",
+    "imports": [
+      "src/main.jsx"
+    ]
+  },
+  "_chevron-down-e1e0c3e4.js": {
+    "file": "assets/chevron-down-e1e0c3e4.js",
+    "imports": [
+      "src/main.jsx"
+    ]
+  },
+  "_exceljs.min-9ad1b4b4.js": {
+    "file": "assets/exceljs.min-9ad1b4b4.js",
+    "imports": [
+      "src/main.jsx",
+      "_popover-dc71b188.js",
+      "_DeleteConfirmationDialog-f160b548.js",
+      "_label-2b9ab71e.js",
+      "_badge-909c8720.js"
+    ]
+  },
+  "_file-text-d3802008.js": {
+    "file": "assets/file-text-d3802008.js",
+    "imports": [
+      "src/main.jsx"
+    ]
+  },
+  "_label-2b9ab71e.js": {
+    "file": "assets/label-2b9ab71e.js",
+    "imports": [
+      "src/main.jsx"
+    ]
+  },
+  "_popover-dc71b188.js": {
+    "file": "assets/popover-dc71b188.js",
+    "imports": [
+      "src/main.jsx"
+    ]
+  },
+  "_table-afe21248.js": {
+    "file": "assets/table-afe21248.js",
+    "imports": [
+      "src/main.jsx"
+    ]
+  },
+  "_textarea-d224af9e.js": {
+    "file": "assets/textarea-d224af9e.js",
+    "imports": [
+      "src/main.jsx"
+    ]
+  },
+  "src/logo_mp.png": {
+    "file": "assets/logo_mp-dda02598.png",
+    "src": "src/logo_mp.png"
+  },
+  "src/main.css": {
+    "file": "assets/main-b3bcc9cf.css",
+    "src": "src/main.css"
+  },
+  "src/main.jsx": {
+    "assets": [
+      "assets/logo_mp-dda02598.png"
+    ],
+    "css": [
+      "assets/main-b3bcc9cf.css"
+    ],
+    "dynamicImports": [
+      "src/pages/JournalistsPage.jsx",
+      "src/pages/MediaPage.jsx",
+      "src/pages/EventsPage.jsx",
+      "src/pages/EventDetailPage.jsx",
+      "src/pages/DashboardPage.jsx",
+      "src/pages/PublicCoveragePage.jsx",
+      "src/pages/LoginPage.jsx",
+      "src/pages/RegisterPage.jsx",
+      "src/pages/ForgotPasswordPage.jsx",
+      "src/pages/ResetPasswordPage.jsx",
+      "src/pages/AboutPage.jsx"
+    ],
+    "file": "assets/app-f1b46877.js",
+    "isEntry": true,
+    "src": "src/main.jsx"
+  },
+  "src/pages/AboutPage.jsx": {
+    "file": "assets/AboutPage-b58b434b.js",
+    "imports": [
+      "src/main.jsx",
+      "_card-f16fc9b0.js",
+      "_accordion-eefb8d97.js",
+      "_chevron-down-e1e0c3e4.js"
+    ],
+    "isDynamicEntry": true,
+    "src": "src/pages/AboutPage.jsx"
+  },
+  "src/pages/DashboardPage.jsx": {
+    "file": "assets/DashboardPage-3fd6d13e.js",
+    "imports": [
+      "src/main.jsx",
+      "_card-f16fc9b0.js"
+    ],
+    "isDynamicEntry": true,
+    "src": "src/pages/DashboardPage.jsx"
+  },
+  "src/pages/EventDetailPage.jsx": {
+    "file": "assets/EventDetailPage-8c1efdb6.js",
+    "imports": [
+      "src/main.jsx",
+      "_DeleteConfirmationDialog-f160b548.js",
+      "_card-f16fc9b0.js",
+      "_accordion-eefb8d97.js",
+      "_EventFormModal-629a3c50.js",
+      "_badge-909c8720.js",
+      "_label-2b9ab71e.js",
+      "_exceljs.min-9ad1b4b4.js",
+      "_textarea-d224af9e.js",
+      "_file-text-d3802008.js",
+      "_chevron-down-e1e0c3e4.js",
+      "_popover-dc71b188.js"
+    ],
+    "isDynamicEntry": true,
+    "src": "src/pages/EventDetailPage.jsx"
+  },
+  "src/pages/EventsPage.css": {
+    "file": "assets/EventsPage-306b0230.css",
+    "src": "src/pages/EventsPage.css"
+  },
+  "src/pages/EventsPage.jsx": {
+    "css": [
+      "assets/EventsPage-306b0230.css"
+    ],
+    "file": "assets/EventsPage-b2c51886.js",
+    "imports": [
+      "src/main.jsx",
+      "_table-afe21248.js",
+      "_EventFormModal-629a3c50.js",
+      "_card-f16fc9b0.js",
+      "_DeleteConfirmationDialog-f160b548.js",
+      "_label-2b9ab71e.js",
+      "_textarea-d224af9e.js",
+      "_popover-dc71b188.js",
+      "_chevron-down-e1e0c3e4.js"
+    ],
+    "isDynamicEntry": true,
+    "src": "src/pages/EventsPage.jsx"
+  },
+  "src/pages/ForgotPasswordPage.jsx": {
+    "file": "assets/ForgotPasswordPage-8d0ed6dc.js",
+    "imports": [
+      "src/main.jsx",
+      "_label-2b9ab71e.js",
+      "_card-f16fc9b0.js"
+    ],
+    "isDynamicEntry": true,
+    "src": "src/pages/ForgotPasswordPage.jsx"
+  },
+  "src/pages/JournalistsPage.jsx": {
+    "file": "assets/JournalistsPage-9b7e7ad5.js",
+    "imports": [
+      "src/main.jsx",
+      "_card-f16fc9b0.js",
+      "_badge-909c8720.js",
+      "_label-2b9ab71e.js",
+      "_DeleteConfirmationDialog-f160b548.js",
+      "_Pagination-25cac2f4.js",
+      "_table-afe21248.js",
+      "_exceljs.min-9ad1b4b4.js",
+      "_chevron-down-e1e0c3e4.js",
+      "_popover-dc71b188.js"
+    ],
+    "isDynamicEntry": true,
+    "src": "src/pages/JournalistsPage.jsx"
+  },
+  "src/pages/LoginPage.jsx": {
+    "file": "assets/LoginPage-00272d02.js",
+    "imports": [
+      "src/main.jsx",
+      "_label-2b9ab71e.js",
+      "_card-f16fc9b0.js"
+    ],
+    "isDynamicEntry": true,
+    "src": "src/pages/LoginPage.jsx"
+  },
+  "src/pages/MediaPage.jsx": {
+    "file": "assets/MediaPage-fdb3a542.js",
+    "imports": [
+      "src/main.jsx",
+      "_card-f16fc9b0.js",
+      "_badge-909c8720.js",
+      "_label-2b9ab71e.js",
+      "_Pagination-25cac2f4.js",
+      "_DeleteConfirmationDialog-f160b548.js",
+      "_textarea-d224af9e.js",
+      "_table-afe21248.js",
+      "_file-text-d3802008.js",
+      "_chevron-down-e1e0c3e4.js"
+    ],
+    "isDynamicEntry": true,
+    "src": "src/pages/MediaPage.jsx"
+  },
+  "src/pages/PublicCoveragePage.jsx": {
+    "file": "assets/PublicCoveragePage-c51485ca.js",
+    "imports": [
+      "src/main.jsx",
+      "_label-2b9ab71e.js",
+      "_textarea-d224af9e.js"
+    ],
+    "isDynamicEntry": true,
+    "src": "src/pages/PublicCoveragePage.jsx"
+  },
+  "src/pages/RegisterPage.jsx": {
+    "file": "assets/RegisterPage-056d7c48.js",
+    "imports": [
+      "src/main.jsx",
+      "_label-2b9ab71e.js",
+      "_card-f16fc9b0.js"
+    ],
+    "isDynamicEntry": true,
+    "src": "src/pages/RegisterPage.jsx"
+  },
+  "src/pages/ResetPasswordPage.jsx": {
+    "file": "assets/ResetPasswordPage-91777edc.js",
+    "imports": [
+      "src/main.jsx",
+      "_label-2b9ab71e.js",
+      "_card-f16fc9b0.js"
+    ],
+    "isDynamicEntry": true,
+    "src": "src/pages/ResetPasswordPage.jsx"
+  }
+}

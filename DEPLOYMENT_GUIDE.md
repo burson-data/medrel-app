@@ -1,145 +1,103 @@
-# Panduan Deployment Aplikasi ke Hostinger (Laravel + React Terintegrasi)
+# Panduan Deployment Aplikasi Laravel + React di Hostinger
 
-Dokumen ini menyediakan panduan langkah demi langkah untuk men-deploy aplikasi terintegrasi (Laravel + React) ini ke Hostinger atau layanan shared hosting serupa.
+Dokumen ini berisi panduan langkah-demi-langkah untuk mendeploy aplikasi Anda (backend Laravel dan frontend React) di Hostinger Premium Hosting Plan dengan database MySQL dan subdomain.
 
-## Konsep Kunci
+## Rangkuman Kesiapan Aplikasi
 
-Arsitektur deployment ini menyatukan frontend dan backend:
-1.  **Build Lokal**: Frontend React di-build secara lokal.
-2.  **Output Terpusat**: Hasil build (file statis HTML, CSS, JS) ditempatkan langsung di dalam direktori `laravel-backend/public`.
-3.  **Satu Repositori**: Seluruh proyek, termasuk kode sumber frontend (`src`) dan backend (`laravel-backend`), di-push ke satu repositori GitHub.
-4.  **Document Root**: Di server, domain Anda akan diarahkan ke `laravel-backend/public`, yang merupakan praktik terbaik keamanan Laravel.
+- **Konfigurasi Backend:** Siap. Pengaturan database dan variabel lingkungan lainnya diambil dari file `.env`, memudahkan kustomisasi untuk produksi.
+- **Konfigurasi Frontend:** Siap. Koneksi ke API backend menggunakan variabel `VITE_API_BASE_URL`, sehingga tidak ada URL yang di-hardcode.
+- **Proses Build:** Standar. Perintah `npm run build` akan menghasilkan file statis yang siap diunggah.
 
 ---
 
-## Langkah 1: Persiapan Lokal dan Push ke GitHub
+## Langkah 1: Siapkan Database di Hostinger
 
-1.  **Pastikan Konfigurasi Build Benar**:
-    *   Buka file `vite.config.js` di root proyek Anda.
-    *   Pastikan `build.outDir` mengarah ke `laravel-backend/public`.
-    ```javascript
-    // vite.config.js
-    export default defineConfig({
-      // ...
-      build: {
-        outDir: 'laravel-backend/public',
-        emptyOutDir: true,
-      }
-    });
-    ```
-
-2.  **Build Final Frontend**:
-    *   Jalankan perintah build di komputer lokal Anda untuk menghasilkan aset frontend terbaru.
-    ```bash
-    npm run build
-    ```
-    *   Proses ini akan secara otomatis menempatkan file-file produksi (seperti `index.html`, `assets/`, dll.) ke dalam folder `laravel-backend/public`.
-
-3.  **Commit dan Push ke GitHub**:
-    *   Tambahkan semua file proyek ke Git, termasuk folder `laravel-backend` yang sekarang berisi aset frontend.
-    ```bash
-    git add .
-    git commit -m "Final build for production deployment"
-    git push origin main
-    ```
+1.  Login ke **hPanel Hostinger** Anda.
+2.  Navigasi ke menu **Manajemen Database** &rarr; **MySQL Database**.
+3.  Buat database baru. Catat informasi berikut yang akan Anda gunakan nanti:
+    -   **Nama Database** (contoh: `u123456789_dbname`)
+    -   **Username Database** (contoh: `u123456789_dbuser`)
+    -   **Password Database**
+4.  **Host Database** untuk Hostinger biasanya adalah `localhost`.
 
 ---
 
-## Langkah 2: Konfigurasi di Hostinger hPanel
+## Langkah 2: Siapkan File untuk Diunggah
 
-1.  **Setup Git di Hostinger**:
-    *   Di hPanel, navigasi ke **Tingkat Lanjut** -> **Git**.
-    *   Klik **Buat Repositori**.
-    *   Isi **URL Repositori** dengan alamat SSH repositori GitHub Anda (`git@github.com:username/repo.git`).
-    *   **Branch** biasanya `main`.
-    *   **Direktori Instalasi** isi dengan `medrel` untuk men-deploy ke dalam subdirektori.
-    *   Klik **Buat**. Hostinger akan menampilkan *private key*.
+### 2.1. Siapkan File `.htaccess` yang Benar
 
-2.  **Tambahkan Deploy Key ke GitHub**:
-    *   Salin *key* yang ditampilkan oleh Hostinger.
-    *   Di repositori GitHub Anda, pergi ke **Settings** -> **Deploy Keys**.
-    *   Klik **Add deploy key**, beri nama (misalnya, "Hostinger"), tempel *key*-nya, dan **jangan** centang "Allow write access".
-    *   Klik **Add key**.
+Pastikan file `backend/public/.htaccess` di proyek lokal Anda memiliki konten berikut. File ini sangat penting untuk menangani routing frontend dan backend dengan benar.
 
-3.  **Deploy Awal**:
-    *   Kembali ke halaman Git di Hostinger dan klik **Deploy** pada repositori Anda. Ini akan menarik semua file proyek dari GitHub ke server hosting Anda.
+```apache
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
 
-4.  **Buat Database MySQL**:
-    *   Navigasi ke **Manajemen** -> **Database MySQL**.
-    *   Buat database baru dan pengguna database baru.
-    *   Catat **Nama Database**, **Nama Pengguna**, dan **Password**. Host MySQL biasanya `localhost`.
+    RewriteEngine On
 
-5.  **Atur Document Root untuk Subdomain**:
-    *   Ini adalah langkah paling penting.
-    *   Navigasi ke **Domain** -> **Subdomain**.
-    *   Temukan subdomain Anda (`medrel.bursonid-tools.com`).
-    *   Pastikan **Folder Root** (Document Root) untuk subdomain ini diatur ke: `public_html/medrel/laravel-backend/public`.
-    *   Simpan perubahan. Ini memastikan subdomain Anda menyajikan file langsung dari direktori `public` Laravel.
+    # Handle Front End URLS (semua yang bukan /api/)
+    RewriteCond %{REQUEST_URI} !^/api/
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.html [L]
 
----
+    # Handle Laravel Backend URLs
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+```
 
-## Langkah 3: Konfigurasi Final di Server (via SSH)
+### 2.2. Build Aset Frontend
 
-1.  **Buka Terminal SSH**:
-    *   Gunakan akses SSH dari hPanel untuk login ke server Anda.
-
-2.  **Navigasi ke Direktori Backend**:
-    ```bash
-    # Ganti 'domainanda.com' dengan nama domain Anda
-    # Path ini mungkin sedikit berbeda tergantung struktur Hostinger
-    cd /home/u123456/domains/bursonid-tools.com/public_html/medrel/laravel-backend
-    ```
-
-3.  **Konfigurasi File `.env`**:
-    *   Salin file contoh: `cp .env.example .env`
-    *   Edit file `.env`: `nano .env`
-    *   Perbarui baris-baris berikut:
-        ```
-        APP_NAME="Media Pulse"
-        APP_ENV=production
-        APP_DEBUG=false
-        APP_URL=https://medrel.bursonid-tools.com
-
-        DB_HOST=localhost
-        DB_DATABASE=nama_database_anda
-        DB_USERNAME=nama_pengguna_database_anda
-        DB_PASSWORD=password_database_anda
-        ```
-
-4.  **Instal Dependensi & Siapkan Aplikasi**:
-    *   Jalankan perintah-perintah berikut dari dalam direktori `laravel-backend`:
-    ```bash
-    # Instal dependensi PHP
-    composer install --optimize-autoloader --no-dev
-
-    # Hasilkan kunci aplikasi
-    php artisan key:generate
-
-    # Buat symlink untuk storage (jika diperlukan di masa depan)
-    php artisan storage:link
-
-    # Jalankan migrasi database untuk membuat semua tabel
-    php artisan migrate --force
-
-    # Optimalkan konfigurasi dan routing untuk produksi
-    php artisan config:cache
-    php artisan route:cache
-    php artisan view:cache
-    php artisan optimize
-    ```
+1.  Buka terminal di dalam direktori `frontend`.
+2.  Jalankan perintah `npm install` untuk memastikan semua dependensi terpasang.
+3.  Jalankan perintah `npm run build`.
+4.  **Penting:** Proses ini akan secara otomatis menempatkan semua file statis (HTML, CSS, JS) yang sudah dioptimalkan ke dalam direktori `backend/public`.
 
 ---
 
-## Langkah 4: Workflow Pembaruan Aplikasi
+## Langkah 3: Unggah File ke Hostinger
 
-Untuk memperbarui aplikasi Anda di masa depan:
+1.  Buka **File Manager** di hPanel Hostinger.
+2.  Buat direktori baru di luar `public_html`. Beri nama yang deskriptif, misalnya `laravel_app`.
+3.  Masuk ke direktori `laravel_app`.
+4.  Unggah **semua isi** dari direktori `backend` lokal Anda ke dalam `laravel_app`. Pastikan file `.htaccess` yang sudah benar dari langkah 2.1 ikut terunggah di dalam folder `public`.
+    -   **Tips:** Untuk mempercepat, kompres (zip) direktori `backend` Anda, unggah file zip tersebut, lalu ekstrak di File Manager.
+    -   **Penting:** Karena Anda tidak memiliki akses terminal, Anda **harus** mengunggah folder `vendor` dari komputer lokal Anda. Pastikan Anda menjalankan `composer install --no-dev --optimize-autoloader` secara lokal sebelum mengunggah.
 
-1.  **Lakukan Perubahan Lokal**: Edit kode Anda seperti biasa.
-2.  **Build Ulang Frontend (Jika Perlu)**: Jika Anda mengubah kode di dalam folder `src`, jalankan kembali `npm run build` secara lokal.
-3.  **Commit & Push**: Push semua perubahan ke repositori GitHub Anda.
-4.  **Deploy di Hostinger**: Di hPanel, buka halaman **Git** dan klik **Deploy** (atau aktifkan **Auto Deploy**).
-5.  **Jalankan Perintah di Server (Jika Perlu)**:
-    *   Jika Anda mengubah skema database, jalankan `php artisan migrate --force` via SSH.
-    *   Untuk memastikan semua cache diperbarui, jalankan `php artisan optimize:clear` dan `php artisan optimize` via SSH.
+---
 
-Aplikasi Anda sekarang seharusnya sudah berjalan sepenuhnya di domain Anda.
+## Langkah 4: Konfigurasi Server
+
+### 4.1. Konfigurasi Subdomain dan Document Root
+
+1.  Di hPanel, navigasi ke **Domain** &rarr; **Subdomain**.
+2.  Buat subdomain untuk frontend: `medrel`. Arahkan *document root* ke direktori `public` dari aplikasi backend Anda, yaitu: `laravel_app/public`.
+3.  Buat subdomain untuk backend: `api-medrel`. Arahkan *document root* ke direktori yang sama: `laravel_app/public`.
+
+### 4.2. Konfigurasi Environment Backend di Server
+
+1.  Kembali ke File Manager dan navigasi ke `laravel_app`.
+2.  Buat file baru bernama `.env`.
+3.  Salin semua isi dari file `.env.production` (yang sudah Anda siapkan sebelumnya dengan URL yang benar) dan tempelkan ke dalam file `.env` di server.
+
+---
+
+## Langkah 5: Finalisasi Tanpa Terminal (Melalui Browser)
+
+1.  Setelah semua file diunggah dan database dikonfigurasi, buka browser Anda.
+2.  Akses URL berikut. Ini akan menjalankan migrasi, membuat *storage link*, dan membersihkan cache secara otomatis:
+    
+    `https://api-medrel.bursonid-tools.com/api/execute-deployment-commands-987654321`
+    
+3.  Anda akan melihat pesan sukses di browser jika semua perintah berjalan lancar.
+4.  **SANGAT PENTING:** Setelah Anda memastikan semuanya berfungsi, segera hapus atau beri komentar pada route yang baru ditambahkan di file `backend/routes/api.php` untuk alasan keamanan, lalu unggah kembali file tersebut.
+
+---
+
+Selesai! Aplikasi Anda sekarang seharusnya sudah live.
+
+-   **Frontend** dapat diakses melalui `https://medrel.bursonid-tools.com`.
+-   **Backend** dapat diakses melalui `https://api-medrel.bursonid-tools.com`.
