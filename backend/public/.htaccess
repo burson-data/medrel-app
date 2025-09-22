@@ -5,7 +5,7 @@
 
     RewriteEngine On
 
-    # Handle Front End URLS
+    # Handle Front End URLS (semua yang bukan /api/)
     RewriteCond %{REQUEST_URI} !^/api/
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
